@@ -388,7 +388,7 @@ class DynamicCache implements Flushable
 
         $request = Controller::curr()->getRequest();
 
-        if (!isset($_SESSION) && $request->getSession()->requestContainsSessionId($request)) {
+        if (!isset($_SESSION) && $request->getSession()->requestContainsSessionId()) {
             $request->getSession()->start($request);
         }
         // Forces the session to be regenerated from $_SESSION
