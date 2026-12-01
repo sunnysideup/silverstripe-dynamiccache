@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace TractorCow\DynamicCache;
 
 use SilverStripe\Core\Extension;

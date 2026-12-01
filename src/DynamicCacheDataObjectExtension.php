@@ -2,8 +2,8 @@
 
 namespace TractorCow\DynamicCache;
 
+use SilverStripe\Core\Extension;
 use SilverStripe\Versioned\Versioned;
-use SilverStripe\ORM\DataExtension;
 
 /**
  * Ensures that dataobjects are correctly flushed from the cache on save
@@ -13,7 +13,7 @@ use SilverStripe\ORM\DataExtension;
  */
 
 
-class DynamicCacheDataObjectExtension extends DataExtension
+class DynamicCacheDataObjectExtension extends Extension
 {
 
     /**
@@ -90,14 +90,14 @@ class DynamicCacheDataObjectExtension extends DataExtension
 
     protected function hasLiveStage()
     {
-        $class = get_class($this->owner);
+        $class = $this->getOwner()::class;
         // NOTE: Using has_extension over hasExtension as the former
         //       takes subclasses into account.
         $hasVersioned = $class::has_extension(Versioned::class);
         if (!$hasVersioned) {
             return false;
         }
-        $stages = $this->owner->getVersionedStages();
+        $stages = $this->getOwner()->getVersionedStages();
         return $stages && in_array('Live', $stages);
     }
 }

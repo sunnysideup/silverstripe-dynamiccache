@@ -2,22 +2,13 @@
 
 namespace TractorCow\DynamicCache;
 
-use Exception;
-
-
-use SilverStripe\Dev\Deprecation;
 use SilverStripe\Control\Director;
 use SilverStripe\Versioned\Versioned;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Security\BasicAuth;
-use SilverStripe\ORM\DB;
 use SilverStripe\Control\Controller;
-use SilverStripe\Control\HTTPResponse_Exception;
-use SilverStripe\Security\Member;
-use SilverStripe\Assets\File;
 use SilverStripe\Security\SecurityToken;
 use SilverStripe\Core\Injector\Injector;
-use SilverStripe\View\ViewableData;
 use SilverStripe\Core\Flushable;
 
 use Psr\SimpleCache\CacheInterface;
@@ -59,6 +50,7 @@ class DynamicCache implements Flushable
         $kernel = new CoreKernel(BASE_PATH);
         $app = new HTTPApplication($kernel);
         $app->addMiddleware(new ErrorControlChainMiddleware($app));
+
         $response = $app->handle($request);
         $response->output();
     }
@@ -100,12 +92,12 @@ class DynamicCache implements Flushable
 
         // No GET params other than cache relevant config is passed (e.g. "?stage=Stage"),
         // which would mean that we have to bypass the cache
-        if (count(array_diff(array_keys($_GET), array('url')))) {
+        if (count(array_diff(array_keys($_GET), ['url']))) {
             return false;
         }
 
         // Request is not POST (which would have to be handled dynamically)
-        if ($_POST) {
+        if ($_POST !== []) {
             return false;
         }
 
@@ -249,7 +241,7 @@ class DynamicCache implements Flushable
      */
     protected function getCacheKey($url)
     {
-        $fragments = array();
+        $fragments = [];
 
         // Segment by protocol (always)
         $fragments['protocol'] = Director::protocol();
@@ -268,7 +260,7 @@ class DynamicCache implements Flushable
         // Extend
         $this->extend('updateCacheKeyFragments', $fragments, $url);
 
-        return "DynamicCache_" . md5(implode('|', array_map('md5', $fragments)));
+        return "DynamicCache_" . md5(implode('|', array_map(md5(...), $fragments)));
     }
 
     /**
@@ -360,11 +352,11 @@ class DynamicCache implements Flushable
         $responseHeader = self::config()->responseHeader;
         $cachePattern = self::config()->cacheHeaders;
 
-        $saveHeaders = array();
+        $saveHeaders = [];
         foreach ($headers as $header) {
 
             // Filter out headers starting with $responseHeader
-            if ($responseHeader && stripos($header, $responseHeader) === 0) {
+            if ($responseHeader && stripos($header, (string) $responseHeader) === 0) {
                 continue;
             }
 
@@ -396,7 +388,7 @@ class DynamicCache implements Flushable
 
         $request = Controller::curr()->getRequest();
 
-        if (!isset($_SESSION) && $request->getSession()->requestContainsSessionId($request)) {
+        if (!isset($_SESSION) && $request->getSession()->requestContainsSessionId()) {
             $request->getSession()->start($request);
         }
         // Forces the session to be regenerated from $_SESSION

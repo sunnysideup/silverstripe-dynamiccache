@@ -23,7 +23,7 @@ class DynamicCacheControllerExtension extends Extension
         $ignoredByClass = false;
         if ($ignoredClasses) {
             foreach ($ignoredClasses as $ignoredClass) {
-                if (is_a($this->owner->data(), $ignoredClass, true)) {
+                if (is_a($this->getOwner()->data(), $ignoredClass, true)) {
                     $ignoredByClass = true;
                     break;
                 }
