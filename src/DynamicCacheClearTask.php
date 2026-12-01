@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace TractorCow\DynamicCache;
 
+use Symfony\Component\Console\Input\InputInterface;
+use SilverStripe\PolyExecution\PolyOutput;
+use Symfony\Component\Console\Command\Command;
 use SilverStripe\Dev\BuildTask;
 
 /**
@@ -14,13 +17,14 @@ use SilverStripe\Dev\BuildTask;
  */
 class DynamicCacheClearTask extends BuildTask
 {
-    protected $title = "DynamicCache Clear Task";
+    protected string $title = "DynamicCache Clear Task";
     
-    protected $description = "This task clears the entire DynamicCache";
+    protected static string $description = "This task clears the entire DynamicCache";
     
-    public function run($request)
+    protected function execute(InputInterface $input, PolyOutput $output): int
     {
         DynamicCache::inst()->clear();
-        echo 'DynamicCache has been cleared.';
+        $output->writeln('DynamicCache has been cleared.');
+        return Command::SUCCESS;
     }
 }
